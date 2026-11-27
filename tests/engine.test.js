@@ -213,6 +213,29 @@ test('four in a row clears, including bugs, and the round is won', () => {
   assert.ok(g.grid.every((c) => c === null));
 });
 
+test('a win with no code left in the well is a clean clear', () => {
+  const g = blank([1, 1]);
+  put(g, 3, H - 1, bug(1));
+  put(g, 4, H - 1, bug(1));
+  g.move(-1);
+  g.move(-1);
+  drop(g);
+  g.tick(CLEAR_MS);
+  assert.equal(g.state, 'won');
+  assert.equal(g.clean, true);
+
+  const messy = blank([1, 1]);
+  put(messy, 3, H - 1, bug(1));
+  put(messy, 4, H - 1, bug(1));
+  put(messy, 7, H - 1, code(0)); // a leftover segment
+  messy.move(-1);
+  messy.move(-1);
+  drop(messy);
+  messy.tick(CLEAR_MS);
+  assert.equal(messy.state, 'won');
+  assert.equal(messy.clean, false);
+});
+
 test('the clock runs while the game is ticked and stops on the last bug', () => {
   const g = new Game({ level: 1 });
   assert.equal(g.time, 0);

@@ -110,6 +110,7 @@ export class Game {
     this.events = []; // drained by the host each frame (sound, effects)
     this.time = 0; // ms of play: only advances while the host ticks the game, and stops when it ends
     this.chain = 0;
+    this.clean = false; // set on a win that leaves no code at all in the well
     this.blocks = 0;
     this.piece = null; // { x, y, o, colors:[a, b] } while falling
     this.incoming = null; // colours of the block in mid-throw
@@ -329,6 +330,7 @@ export class Game {
       // Stop the clock the moment the last bug went, not at the end of the frame it went in.
       this.time += Math.min(0, this.timer);
       this.state = 'won';
+      this.clean = this.grid.every((c) => c === null); // "No code; no bugs!"
       this.events.push({ type: 'win' });
     } else {
       this.state = 'settle';

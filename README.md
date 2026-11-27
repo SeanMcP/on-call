@@ -11,6 +11,10 @@ stops for good when the last bug is destroyed. The fastest solo clear of each le
 device as a personal record; beat one and the end-of-round screen says so. `RECORDS` (or `R`) on the settings
 screen shows them all.
 
+The only way to remove all the bugs from your code is to delete it: clear a level with no code left in the
+well and the end-of-round screen says "NO CODE; NO BUGS!". If that run is also your record, the records
+table marks the time with a `!`.
+
 ## Play
 
 Open `index.html` through any static web server (browsers do not load JavaScript modules from `file://`):

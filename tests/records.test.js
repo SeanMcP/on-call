@@ -45,6 +45,32 @@ again.clear();
 assert.equal(again.empty, true);
 assert.equal(createRecords(store).get(3, 1), null, 'clear is saved');
 
+// A clean clear (no code left) marks the best time, but only while it is the best time.
+const c = createRecords(fakeStorage());
+c.submit(1, 0, 50_000);
+assert.equal(c.clean(1, 0), false, 'an ordinary clear is not clean');
+c.submit(1, 0, 52_000, true);
+assert.equal(c.clean(1, 0), false, 'a slower clean clear does not mark a faster best');
+assert.equal(c.get(1, 0), 50_000);
+c.submit(1, 0, 48_000, true);
+assert.equal(c.clean(1, 0), true, 'a faster clean clear marks the best');
+c.submit(1, 0, 47_000);
+assert.equal(c.clean(1, 0), false, 'a faster ordinary clear takes the mark away');
+c.submit(1, 0, 46_000, true);
+assert.equal(c.clean(2, 0), false, 'each level is separate');
+
+// The mark survives a reload, old saves without it still load, and clear removes it.
+const cs = fakeStorage({ 'on-call-records-v1': JSON.stringify({ '3-chill': 30_000 }) });
+const c1 = createRecords(cs);
+assert.equal(c1.get(3, 0), 30_000, 'an old save loads');
+assert.equal(c1.clean(3, 0), false);
+c1.submit(3, 0, 29_000, true);
+const c2 = createRecords(cs);
+assert.equal(c2.get(3, 0), 29_000);
+assert.equal(c2.clean(3, 0), true, 'the mark is saved');
+c2.clear();
+assert.equal(createRecords(cs).clean(3, 0), false, 'clear removes the mark too');
+
 // Broken storage never throws.
 const broken = { getItem() { throw new Error('nope'); }, setItem() { throw new Error('nope'); }, removeItem() { throw new Error('nope'); } };
 const b = createRecords(broken);

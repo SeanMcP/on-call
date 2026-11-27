@@ -263,6 +263,8 @@ class ChipAudio {
       case 'go': return this.tone('square', 880, t, 0.3, 0.16, out);
       case 'win': return seq('square', ['C5', 'E5', 'G5', 'E5', 'G5', 'C6'], 0.11, 0.16);
       case 'record': return seq('square', ['C5', 'E5', 'G5', 'C6', 'G5', 'C6', 'E6', 'G6'], 0.09, 0.16);
+      // No code left: a quick "delete" run down, then a fanfare up past the record jingle.
+      case 'clean': return seq('square', ['C6', 'G5', 'E5', 'C5', 'E5', 'G5', 'C6', 'E6', 'G6', 'C7'], 0.08, 0.16);
       case 'lose': return seq('sawtooth', ['A4', 'F4', 'D4', 'A3', 'F3'], 0.14, 0.13);
     }
   }

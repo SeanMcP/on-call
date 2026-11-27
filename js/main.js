@@ -188,7 +188,10 @@ function buildRecords() {
   for (let level = 1; level <= MAX_LEVEL; level++) {
     rows += `<tr><th scope="row">${level}</th>${SPEEDS.map((_, speed) => {
       const ms = records.get(level, speed);
-      return ms === null ? '<td class="none">—</td>' : `<td>${formatTime(ms)}</td>`;
+      if (ms === null) return '<td class="none">—</td>';
+      return records.clean(level, speed)
+        ? `<td>${formatTime(ms)}!<span class="visually-hidden"> (no code left)</span></td>`
+        : `<td>${formatTime(ms)}</td>`;
     }).join('')}</tr>`;
   }
   $('tbody', recordsEl).innerHTML = rows;
@@ -322,12 +325,14 @@ function endRound(winners) {
   let note = '';
   let again = 'Next round';
   let next = null; // set when a solo win can move on to the next level
+  let clean = false; // a solo win that left no code in the well
   if (players.length === 1) {
     const s = settings.players[players[0].slot];
     if (winners.length) {
       const { game } = players[0];
-      const { record, previous } = records.submit(game.level, game.speed, game.time);
-      title = 'INCIDENT RESOLVED!';
+      clean = game.clean;
+      const { record, previous } = records.submit(game.level, game.speed, game.time, clean);
+      title = clean ? 'NO CODE; NO BUGS!' : 'INCIDENT RESOLVED!';
       if (record) {
         note = previous === null
           ? `NEW RECORD! First fix of LV ${game.level} on ${SPEEDS[game.speed].label}.`
@@ -360,7 +365,12 @@ function endRound(winners) {
     detail = 'Nobody sleeps tonight.';
     again = 'Try again';
   }
-  if (winners.length) audio.sfx(note ? 'record' : 'win');
+  if (winners.length) {
+    let sound = 'win';
+    if (note) sound = 'record';
+    if (clean) sound = 'clean'; // no code left beats a record
+    audio.sfx(sound);
+  }
   const actions = next
     ? [['Next level', 'Enter', next], ['Play again', 'P', startRound]]
     : [[again, 'Enter', startRound]];
