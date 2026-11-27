@@ -124,6 +124,66 @@ test('piece moves, stops at walls, and wall-kicks when rotating', () => {
   assert.equal(g.piece.o, 0);
 });
 
+/** The falling piece as "x,y:color" strings, sorted, so a shape is easy to compare. */
+const shape = (g) => g.segments().map(([x, y, c]) => `${x},${y}:${c}`).sort();
+
+test('turning stands the block up and lays it down around its bottom-left cell (issue #5)', () => {
+  const O = 1, P = 2;
+  const g = blank([O, P]);
+  g.piece.y = 5;
+  const flatOP = ['3,5:1', '4,5:2']; // O P
+  const upOP = ['3,4:1', '3,5:2']; // O on top of P
+  const flatPO = ['3,5:2', '4,5:1']; // P O
+  const upPO = ['3,4:2', '3,5:1']; // P on top of O
+  assert.deepEqual(shape(g), flatOP);
+  for (const want of [upOP, flatPO, upPO, flatOP]) {
+    assert.ok(g.rotate(-1));
+    assert.deepEqual(shape(g), want);
+  }
+  // Counter-clockwise walks the same cycle backwards.
+  for (const want of [upPO, flatPO, upOP, flatOP]) {
+    assert.ok(g.rotate(1));
+    assert.deepEqual(shape(g), want);
+  }
+});
+
+test('standing up fails when the cell above is full', () => {
+  const g = blank([1, 2]);
+  g.piece.y = 5;
+  put(g, 3, 4, code(0));
+  const before = shape(g);
+  assert.equal(g.rotate(-1), false);
+  assert.deepEqual(shape(g), before);
+});
+
+test('laying down against a block kicks one cell left and still swaps colours', () => {
+  // Clockwise, the bottom colour goes left (as in issue #5); counter-clockwise, the top one does.
+  for (const [dir, want] of [[-1, ['2,5:1', '3,5:2']], [1, ['2,5:2', '3,5:1']]]) {
+    const g = blank([1, 2]);
+    g.piece.y = 5;
+    g.piece.o = 1; // standing: colour 1 at the bottom (3,5), colour 2 on top (3,4)
+    put(g, 4, 5, code(0));
+    assert.ok(g.rotate(dir));
+    assert.deepEqual(shape(g), want, `rotate(${dir})`);
+  }
+});
+
+test('laying down fails when both sides are blocked, and only a real turn makes a sound', () => {
+  const g = blank([1, 2]);
+  g.piece.y = 5;
+  g.piece.o = 1;
+  put(g, 2, 5, code(0));
+  put(g, 4, 5, code(0));
+  g.events.length = 0;
+  const before = shape(g);
+  assert.equal(g.rotate(-1), false);
+  assert.deepEqual(shape(g), before);
+  assert.equal(g.events.length, 0);
+  g.grid[5 * W + 4] = null; // free the right side: now it can lie down
+  assert.ok(g.rotate(-1));
+  assert.deepEqual(g.events.map((e) => e.type), ['rotate']);
+});
+
 test('pressing soft drop late in a slow fall moves one row, not many', () => {
   const g = blank();
   g.speed = 0; // 800 ms per row
@@ -141,9 +201,8 @@ test('four in a row clears, including bugs, and the round is won', () => {
   const g = blank([1, 1]);
   put(g, 3, H - 1, bug(1));
   put(g, 4, H - 1, bug(1));
-  g.rotate(1);
-  g.move(-1); // column 2... piece a at x=2, b above
-  g.rotate(1); // b to the left: occupies x=1,2
+  g.move(-1);
+  g.move(-1); // occupies x=1,2
   assert.deepEqual(g.segments().map(([x]) => x).sort(), [1, 2]);
   drop(g);
   assert.equal(g.state, 'clear');
@@ -166,9 +225,8 @@ test('the clock runs while the game is ticked and stops on the last bug', () => 
   const w = blank([1, 1]);
   put(w, 3, H - 1, bug(1));
   put(w, 4, H - 1, bug(1));
-  w.rotate(1);
   w.move(-1);
-  w.rotate(1);
+  w.move(-1);
   drop(w);
   assert.equal(w.state, 'clear');
   const before = w.time;

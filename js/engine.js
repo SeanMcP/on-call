@@ -187,17 +187,23 @@ export class Game {
     return true;
   }
 
-  /** dir: -1 clockwise, +1 counter-clockwise (on screen). Kicks off walls and floors. */
+  /**
+   * dir: -1 clockwise, +1 counter-clockwise (on screen). The block only lies flat (o 0) or
+   * stands up (o 1), and its bottom-left cell stays put; turning swaps which colour is where.
+   * Laying down against a wall or block kicks one cell left; a blocked stand-up just fails.
+   */
   rotate(dir) {
     const p = this.piece;
     if (this.state !== 'fall') return false;
-    const o = (p.o + dir + 4) % 4;
-    const [dx, dy] = OFFSET[o];
-    for (const [kx, ky] of [[0, 0], [-dx, -dy]]) {
-      if (this.fits(p.x + kx, p.y + ky, o)) {
+    const standingUp = p.o === 0;
+    const o = standingUp ? 1 : 0;
+    const swap = standingUp === (dir < 0); // clockwise swaps going up, counter-clockwise going flat
+    const kicks = standingUp ? [0] : [0, -1];
+    for (const kx of kicks) {
+      if (this.fits(p.x + kx, p.y, o)) {
         p.x += kx;
-        p.y += ky;
         p.o = o;
+        if (swap) p.colors = [p.colors[1], p.colors[0]];
         this.events.push({ type: 'rotate' });
         return true;
       }

@@ -171,10 +171,14 @@ function drawCells(ctx, game, t) {
       else ctx.drawImage(tiles[c.color][c.link ?? ''], px, py);
     }
   }
-  if (game.piece) {
-    for (const [x, y, color, link] of game.segments()) {
-      if (y >= -1) ctx.drawImage(tiles[color][link], WX + x * CELL, WY + y * CELL);
-    }
+}
+
+/** The falling block. Drawn last: its top half can sit in row -1, above the well, under the HUD and the engineer's feet. */
+function drawPiece(ctx, game) {
+  if (!game.piece) return;
+  const { tiles } = getArt();
+  for (const [x, y, color, link] of game.segments()) {
+    if (y >= -1) ctx.drawImage(tiles[color][link], WX + x * CELL, WY + y * CELL);
   }
 }
 
@@ -272,6 +276,7 @@ export function createRenderer(canvas, pi) {
     drawCells(ctx, game, t);
     drawEngineer(ctx, game, pi, t);
     drawHud(ctx, game, pi, hud);
+    drawPiece(ctx, game);
     drawBanner(ctx, game, pi);
   };
 }
