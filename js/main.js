@@ -14,7 +14,8 @@ const DAS_REPEAT = 50;
 const ROWS = ['on', 'level', 'speed'];
 const ROW_LABELS = { on: 'PLAYER', level: 'BUGS', speed: 'SPEED' };
 
-const menuEl = $('#menu');
+const homeEl = $('#home');
+const settingsEl = $('#settings');
 const slotsEl = $('#slots');
 const arenaEl = $('#arena');
 const panelsEl = $('#panels');
@@ -25,6 +26,7 @@ const countdownEl = $('#countdown');
 const GO_MS = 600; // how long GO! stays up; play starts once it is gone
 const COUNTDOWN_MS = 3000 + GO_MS; // 3… 2… 1… GO!
 const musicOut = $('#music output');
+const summaryEl = $('#setup-summary');
 const recordsEl = $('#records');
 
 $('h1').insertAdjacentHTML('beforeend', pixelText([['ON-', 'on'], ['CALL', 'call']]));
@@ -101,16 +103,16 @@ const wantsPad = () => narrowQuery.matches || coarseQuery.matches;
 const isOn = (i) => (isNarrow() ? i === 0 : settings.players[i].on);
 const activeSlots = () => [0, 1, 2, 3].filter(isOn);
 
-// --- settings screen ----------------------------------------------------------
+// --- home & settings screens --------------------------------------------------
 
 // Pixel-art arrows for the ◀ ▶ buttons (the music row has the same ones in index.html).
 const ICON_PREV = '<svg viewBox="0 0 4 7" aria-hidden="true" focusable="false"><path d="M0 3h1v1H0zM1 2h1v3H1zM2 1h1v5H2zM3 0h1v7H3z"/></svg>';
 const ICON_NEXT = '<svg viewBox="0 0 4 7" aria-hidden="true" focusable="false"><path d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg>';
 
 const focusRow = [0, 0, 0, 0]; // which row each player's keys are on
-const menuKeys = buildLookup([0, 1, 2, 3]);
+const settingsKeys = buildLookup([0, 1, 2, 3]);
 
-function buildMenu() {
+function buildSettings() {
   slotsEl.innerHTML = settings.players
     .map(
       (_, i) => `
@@ -130,10 +132,24 @@ function buildMenu() {
       </div>`,
     )
     .join('');
-  refreshMenu();
+  refreshSettings();
 }
 
-function refreshMenu() {
+function refreshHome() {
+  const slots = activeSlots();
+  const track = TRACKS.find((t) => t.id === settings.music).label;
+  if (slots.length === 0) {
+    summaryEl.textContent = 'No players selected — open Settings';
+  } else if (slots.length === 1) {
+    const p = settings.players[slots[0]];
+    summaryEl.textContent = `LV ${p.level} · ${p.level * 4} BUGS · ${SPEEDS[p.speed].label} · ${track}`;
+  } else {
+    summaryEl.textContent = `${slots.length} PLAYERS · ${track}`;
+  }
+  $('#play').disabled = slots.length === 0;
+}
+
+function refreshSettings() {
   settings.players.forEach((p, i) => {
     const slot = $(`.slot[data-slot="${i}"]`, slotsEl);
     slot.classList.toggle('off', !isOn(i));
@@ -146,6 +162,27 @@ function refreshMenu() {
   });
   musicOut.textContent = TRACKS.find((t) => t.id === settings.music).label;
   $('#start').disabled = activeSlots().length === 0;
+  refreshHome();
+}
+
+function showHome(focusEl = null) {
+  mode = 'home';
+  settingsEl.hidden = true;
+  recordsEl.hidden = true;
+  arenaEl.hidden = true;
+  homeEl.hidden = false;
+  refreshHome();
+  (focusEl ?? ($('#play').disabled ? $('#show-settings') : $('#play'))).focus();
+}
+
+function showSettings() {
+  mode = 'settings';
+  homeEl.hidden = true;
+  recordsEl.hidden = true;
+  arenaEl.hidden = true;
+  settingsEl.hidden = false;
+  refreshSettings();
+  ($('#start').disabled ? $('#close-settings') : $('#start')).focus();
 }
 
 function adjust(i, row, dir) {
@@ -155,7 +192,7 @@ function adjust(i, row, dir) {
   if (row === 'speed') p.speed = Math.max(0, Math.min(SPEEDS.length - 1, p.speed + dir));
   audio.sfx('move');
   saveSettings();
-  refreshMenu();
+  refreshSettings();
 }
 
 function cycleMusic(dir) {
@@ -164,9 +201,12 @@ function cycleMusic(dir) {
   audio.setTrack(settings.music);
   audio.startMusic(); // preview the choice
   saveSettings();
-  refreshMenu();
+  refreshSettings();
 }
 
+$('#play').addEventListener('click', () => startMatch());
+$('#show-settings').addEventListener('click', showSettings);
+$('#close-settings').addEventListener('click', () => showHome($('#show-settings')));
 slotsEl.addEventListener('click', (e) => {
   const btn = e.target.closest('button');
   if (!btn) return;
@@ -182,6 +222,8 @@ $('#music').addEventListener('click', (e) => {
 $('#start').addEventListener('click', () => startMatch());
 
 // --- records screen -----------------------------------------------------------
+
+let recordsReturn = 'home';
 
 function buildRecords() {
   $('thead', recordsEl).innerHTML = `<tr><th scope="col">LV</th>${SPEEDS.map((sp) => `<th scope="col">${sp.label}</th>`).join('')}</tr>`;
@@ -200,19 +242,18 @@ function buildRecords() {
 }
 
 function showRecords() {
+  recordsReturn = mode === 'settings' ? 'settings' : 'home';
   mode = 'records';
   buildRecords();
-  menuEl.hidden = true;
+  homeEl.hidden = true;
+  settingsEl.hidden = true;
   recordsEl.hidden = false;
   $('#close-records').focus();
 }
 
 function hideRecords() {
-  mode = 'menu';
-  recordsEl.hidden = true;
-  menuEl.hidden = false;
-  refreshMenu();
-  $('#show-records').focus();
+  if (recordsReturn === 'settings') showSettings();
+  else showHome($('#show-records'));
 }
 
 $('#show-records').addEventListener('click', showRecords);
@@ -224,15 +265,29 @@ $('#reset-records').addEventListener('click', () => {
   $('#close-records').focus();
 });
 
-function menuKey(e) {
+function homeKey(e) {
   if (e.code === 'Enter' || e.code === 'Space') {
     if (e.target.closest?.('button')) return; // let the focused button do its thing
     e.preventDefault();
     return startMatch();
   }
+  if (e.code === 'KeyS') return showSettings();
+  if (e.code === 'KeyR') return showRecords();
+}
+
+function settingsKey(e) {
+  if (e.code === 'Enter' || e.code === 'Space') {
+    if (e.target.closest?.('button')) return; // let the focused button do its thing
+    e.preventDefault();
+    return startMatch();
+  }
+  if (e.code === 'Escape') {
+    e.preventDefault();
+    return showHome($('#show-settings'));
+  }
   if (e.code === 'KeyM') return cycleMusic(1);
   if (e.code === 'KeyR') return showRecords();
-  const hit = menuKeys.get(e.code);
+  const hit = settingsKeys.get(e.code);
   if (!hit) return;
   e.preventDefault();
   const i = hit.player;
@@ -240,12 +295,13 @@ function menuKey(e) {
   else if (hit.action === 'down') focusRow[i] = (focusRow[i] + 1) % ROWS.length;
   else if (hit.action === 'left') return adjust(i, ROWS[focusRow[i]], -1);
   else if (hit.action === 'right') return adjust(i, ROWS[focusRow[i]], 1);
-  refreshMenu();
+  refreshSettings();
 }
 
 // --- match ------------------------------------------------------------------
 
-let mode = 'menu'; // 'menu' | 'records' | 'countdown' | 'play' | 'paused' | 'over'
+let mode = 'home'; // 'home' | 'settings' | 'records' | 'countdown' | 'play' | 'paused' | 'over'
+const inMatch = () => mode === 'countdown' || mode === 'play' || mode === 'paused' || mode === 'over';
 let countdown = 0; // ms left before a round starts
 let players = []; // { slot, game, draw, held, das, best }
 let keyLookup = new Map();
@@ -268,8 +324,11 @@ function startMatch() {
   arenaEl.style.setProperty('--n', slots.length);
   const canvases = panelsEl.querySelectorAll('canvas');
   players = slots.map((slot, n) => ({ slot, draw: createRenderer(canvases[n], slot), game: null }));
-  menuEl.hidden = true;
+  homeEl.hidden = true;
+  settingsEl.hidden = true;
+  recordsEl.hidden = true;
   arenaEl.hidden = false;
+  document.activeElement?.blur?.();
   startRound();
   updateLayout();
 }
@@ -375,7 +434,7 @@ function endRound(winners) {
   const actions = next
     ? [['Next level', 'Enter', next], ['Play again', 'P', startRound]]
     : [[again, 'Enter', startRound]];
-  showOverlay(title, detail, [...actions, ['Settings', 'Esc', toMenu]], note);
+  showOverlay(title, detail, [...actions, ['Settings', 'Esc', toSettings]], note);
 }
 
 function checkRound() {
@@ -419,20 +478,18 @@ function setPaused(paused) {
   mode = paused ? 'paused' : countdown > 0 ? 'countdown' : 'play';
   audio.setPaused(paused);
   countdownEl.hidden = paused || countdown <= 0;
-  if (paused) showOverlay('PAUSED', 'Coffee break.', [['Resume', 'Esc', () => setPaused(false)], ['Settings', 'Backspace', toMenu]]);
+  if (paused) showOverlay('PAUSED', 'Coffee break.', [['Resume', 'Esc', () => setPaused(false)], ['Settings', 'Backspace', toSettings]]);
   else overlayEl.hidden = true;
 }
 
-function toMenu() {
-  mode = 'menu';
+function toSettings() {
   countdown = 0;
   countdownEl.hidden = true;
   audio.setPaused(false);
   audio.stopMusic();
   overlayEl.hidden = true;
-  arenaEl.hidden = true;
-  menuEl.hidden = false;
   players = [];
+  showSettings();
   updateLayout();
 }
 
@@ -536,15 +593,15 @@ const tooNarrow = () => players.length > 1 && isNarrow();
 function updateLayout() {
   document.body.classList.toggle('narrow', isNarrow());
   document.body.classList.toggle('touch', wantsPad());
-  const pad = wantsPad() && players.length === 1 && mode !== 'menu';
+  const pad = wantsPad() && players.length === 1 && inMatch();
   padEl.hidden = !pad;
   toolbarEl.hidden = !pad;
   document.body.classList.toggle('pad-on', pad);
-  if (mode === 'menu' || mode === 'records') return refreshMenu();
+  if (!inMatch()) return refreshSettings();
   if (tooNarrow() && mode !== 'over') {
     mode = 'paused';
     audio.setPaused(true);
-    showOverlay('TOO NARROW', 'Make the window wider to carry on.', [['Settings', 'Backspace', toMenu]]);
+    showOverlay('TOO NARROW', 'Make the window wider to carry on.', [['Settings', 'Backspace', toSettings]]);
   } else if (mode === 'paused') {
     setPaused(true); // back to the ordinary pause screen
   }
@@ -556,10 +613,11 @@ window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   audio.unlock();
   if (e.repeat) {
-    if (mode !== 'menu' && keyLookup.has(e.code)) e.preventDefault();
+    if (inMatch() && keyLookup.has(e.code)) e.preventDefault();
     return;
   }
-  if (mode === 'menu') return menuKey(e);
+  if (mode === 'home') return homeKey(e);
+  if (mode === 'settings') return settingsKey(e);
   if (mode === 'records') {
     if (e.code === 'Escape' || e.code === 'Backspace' || e.code === 'KeyR') {
       e.preventDefault();
@@ -570,10 +628,10 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Escape') {
     if (mode === 'play' || mode === 'countdown') setPaused(true);
     else if (mode === 'paused') setPaused(false);
-    else toMenu();
+    else toSettings();
     return;
   }
-  if (mode === 'paused' && e.code === 'Backspace') return toMenu();
+  if (mode === 'paused' && e.code === 'Backspace') return toSettings();
   if (mode === 'over') {
     const action = overlayKeys.get(e.code === 'Enter' ? 'Enter' : e.code === 'KeyP' ? 'P' : null);
     if (action) {
@@ -584,7 +642,7 @@ window.addEventListener('keydown', (e) => {
   playKey(e, true);
 });
 window.addEventListener('keyup', (e) => {
-  if (mode !== 'menu') playKey(e, false);
+  if (inMatch()) playKey(e, false);
 });
 window.addEventListener('pointerdown', () => audio.unlock());
 window.addEventListener('blur', () => {
@@ -627,16 +685,16 @@ function frame(now) {
   }
 
   if (mode !== 'paused') clock += dt;
-  if (mode === 'menu') {
+  if (mode === 'settings') {
     slotsEl.querySelectorAll('.avatar').forEach((c, i) => drawAvatar(c, i, clock, isOn(i)));
-  } else {
+  } else if (inMatch()) {
     const multi = players.length > 1;
     for (const p of players) p.draw(p.game, clock, { solo: !multi, best: p.best, wins: multi ? wins[p.slot] : 0 });
   }
   requestAnimationFrame(frame);
 }
 
-buildMenu();
+buildSettings();
 updateLayout();
 
 // Deep link: ?autostart=2 jumps straight into a two-player match.

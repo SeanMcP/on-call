@@ -22,7 +22,7 @@ body {
 }
 
 body {
-  /* no double-tap zoom, no pull-to-refresh, no grey flash on tap */
+  /* no double-tap zoom, no pull-to-refresh, no gray flash on tap */
   touch-action: manipulation;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
@@ -82,10 +82,10 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* ---- settings screen ---- */
+/* ---- home screen ---- */
 
-#menu {
-  width: min(100%, 880px);
+#home {
+  width: min(100%, 560px);
   display: grid;
   gap: 20px;
   text-align: center;
@@ -136,26 +136,22 @@ h1 .call {
   text-transform: uppercase;
 }
 
-/* The story: a page from the server, then what the job is. */
-.story {
-  max-width: 52ch;
-  margin: 0 auto;
+/* Onboarding briefing: the 3 a.m. page and how the game works. */
+.briefing {
+  background: var(--panel);
+  border: var(--px) solid var(--edge);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
   font-size: 13px;
   text-align: left;
 }
 
-.story p {
-  margin: 0 0 8px;
-}
-
-.story strong {
-  color: var(--teal);
-}
-
 .alert {
+  margin: 0;
   padding: 8px 12px;
   border: var(--px) solid var(--orange);
-  background: var(--panel);
+  background: var(--bg);
   color: var(--ink);
   font-weight: bold;
 }
@@ -165,6 +161,81 @@ h1 .call {
   font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--orange);
+}
+
+.premise {
+  margin: 0;
+}
+
+.premise strong {
+  color: var(--teal);
+}
+
+.rules {
+  margin: 0;
+  padding-left: 1.25em;
+  display: grid;
+  gap: 6px;
+  color: var(--dim);
+}
+
+.rules strong {
+  color: var(--ink);
+}
+
+.home-actions {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+.primary {
+  font-size: 18px;
+  letter-spacing: 0.12em;
+  padding: 8px 24px;
+  background: var(--teal);
+  color: #06231f;
+  box-shadow: 0 var(--px) 0 #0f8f86;
+}
+
+.primary:hover {
+  background: #7ff5e0;
+}
+
+.summary {
+  margin: 0;
+  color: var(--dim);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.secondary-links {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.secondary-links button,
+#close-settings {
+  padding: 6px 14px;
+}
+
+/* ---- settings screen ---- */
+
+#settings {
+  width: min(100%, 880px);
+  display: grid;
+  gap: 18px;
+  text-align: center;
+}
+
+#settings > h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
 }
 
 #slots {
@@ -252,10 +323,10 @@ h1 .call {
   color: var(--dim);
 }
 
-.shared {
+.options {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 12px 16px;
   justify-content: center;
   align-items: center;
 }
@@ -268,25 +339,21 @@ h1 .call {
   padding: 6px 10px;
 }
 
-#start {
-  font-size: 18px;
-  letter-spacing: 0.12em;
-  padding: 8px 22px;
-  background: var(--teal);
-  color: #06231f;
-  box-shadow: 0 var(--px) 0 #0f8f86;
+.settings-hint {
+  max-width: 62ch;
+  margin: 0 auto;
+  color: var(--dim);
+  font-size: 12px;
 }
 
-#start:hover {
-  background: #7ff5e0;
+#settings .actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
-/* A quiet link at the foot of the menu: it should not compete with START. */
-.records-link {
-  margin: -12px 0 0;
-}
-
-#show-records,
 #reset-records {
   background: transparent;
   box-shadow: none;
@@ -296,13 +363,8 @@ h1 .call {
   text-underline-offset: 3px;
 }
 
-#show-records:hover,
 #reset-records:hover {
   color: var(--ink);
-}
-
-.touch #show-records {
-  padding: 12px 16px;
 }
 
 /* ---- records screen ---- */
@@ -385,23 +447,6 @@ h1 .call {
 
 .touch #records .actions button {
   padding: 12px 18px;
-}
-
-
-.howto {
-  max-width: 62ch;
-  margin: 0 auto;
-  color: var(--dim);
-  font-size: 12px;
-  text-align: left;
-}
-
-.howto p {
-  margin: 0 0 8px;
-}
-
-.howto strong {
-  color: var(--ink);
 }
 
 /* ---- game screen ---- */
@@ -612,10 +657,12 @@ h1 .call {
   min-height: 44px;
 }
 
-.touch #start {
+.touch .primary {
   padding: 14px 32px;
 }
 
+.touch .secondary-links button,
+.touch #close-settings,
 .touch #overlay button {
   padding: 12px 18px;
 }

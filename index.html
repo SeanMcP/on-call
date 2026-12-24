@@ -19,50 +19,58 @@
   </head>
   <body>
     <main>
-      <section id="menu">
+      <section id="home">
         <header>
           <h1><span class="visually-hidden">On-call</span></h1>
           <p class="tagline">A puzzle game about fixing bugs at 3 a.m.</p>
         </header>
 
-        <div class="story">
+        <div class="briefing">
           <p class="alert"><span>ALERT · 3:07 AM</span> Bugs in the server. Site going down.</p>
-          <p>
+          <p class="premise">
             When a website breaks in the middle of the night, the <strong>on-call engineer</strong> gets out of bed
-            to fix it. Tonight, <b>that's you</b>. Add code to the server
-            and squash every bug before everything crashes.
+            to fix it. Tonight, <b>that's you</b>.
           </p>
+          <ul class="rules">
+            <li><strong>Match 4 to squash bugs:</strong> drop two-color blocks of code and line up 4 or more of the same color, across or down.</li>
+            <li><strong>Keep the top clear:</strong> wipe out every bug to fix the server before the stack hits the top and crashes it.</li>
+            <li><strong>Fix it fast:</strong> solo clears are timed for your personal records<span class="keyboard-only">—or add up to 4 players on one keyboard in Settings</span>.</li>
+          </ul>
         </div>
 
-        <div id="slots"></div>
+        <div class="home-actions">
+          <button type="button" id="play" class="primary">PLAY <kbd>Enter</kbd></button>
+          <p id="setup-summary" class="summary"></p>
+          <div class="secondary-links">
+            <button type="button" id="show-settings">Settings <kbd>S</kbd></button>
+            <button type="button" id="show-records">Personal records <kbd>R</kbd></button>
+          </div>
+        </div>
+      </section>
 
-        <div class="shared">
+      <section id="settings" hidden aria-labelledby="settings-title">
+        <h2 id="settings-title">SETTINGS</h2>
+        <div id="slots"></div>
+        <div class="options">
           <div id="music" class="row">
             <span class="name">MUSIC</span>
             <button type="button" data-dir="-1" aria-label="Previous track"><svg viewBox="0 0 4 7" aria-hidden="true" focusable="false"><path d="M0 3h1v1H0zM1 2h1v3H1zM2 1h1v5H2zM3 0h1v7H3z"/></svg></button>
             <output></output>
             <button type="button" data-dir="1" aria-label="Next track"><svg viewBox="0 0 4 7" aria-hidden="true" focusable="false"><path d="M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z"/></svg></button>
           </div>
-          <button type="button" id="start">START <kbd>Enter</kbd></button>
+          <div class="pad-layout">
+            <span id="layouts-label">Control layout</span>
+            <div id="layouts" role="group" aria-labelledby="layouts-label"></div>
+          </div>
         </div>
-
-        <div class="howto">
-          <p>
-            <strong>How to fix it:</strong> bugs come in three colours, and so does your code. Each block has two
-            coloured halves. Line up <strong>four or more</strong> of one colour, across or down, and the code
-            compiles away, taking any bugs with it. Let the code pile up to the top and the server crashes.
-            Fix it fast: solo clears are timed, and your best time at each level and speed is kept as a record.
-          </p>
-          <p class="keyboard-only">
-            Each player sets up with their own keys: turn / drop keys pick a row, move keys change it.
-            <kbd>M</kbd> changes the music and <kbd>R</kbd> shows your records. In a solo game the arrow keys work too. <kbd>Esc</kbd> pauses.
-          </p>
+        <p class="settings-hint keyboard-only">
+          Each player uses their own keys: turn / drop pick a row, move changes it.
+          <kbd>M</kbd> changes music · <kbd>R</kbd> shows records · <kbd>Esc</kbd> goes back. Solo play also uses arrow keys.
+        </p>
+        <div class="actions">
+          <button type="button" id="start" class="primary">START <kbd>Enter</kbd></button>
+          <button type="button" id="close-settings">BACK <kbd>Esc</kbd></button>
         </div>
-        <div class="pad-layout">
-          <span id="layouts-label">Control layout</span>
-          <div id="layouts" role="group" aria-labelledby="layouts-label"></div>
-        </div>
-        <p class="records-link"><button type="button" id="show-records">Personal records <kbd>R</kbd></button></p>
       </section>
 
       <section id="records" hidden aria-labelledby="records-title">

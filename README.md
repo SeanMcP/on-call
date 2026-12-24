@@ -2,14 +2,13 @@
 
 A falling-block puzzle game about fixing after-hours bugs, for one to four players on one keyboard.
 
-You play the on-call software engineer, throwing two-colour blocks of code into a server's memory. Line up four or more of one colour, across
+You play the on-call software engineer, throwing two-color blocks of code into a server's memory. Line up four or more of one color, across
 or down, and the code compiles away, taking any bugs caught in it. Clear every bug to resolve the incident. If the
 stack blocks the top of the well, the server crashes.
 
 Every round is timed. The clock starts when the countdown's GO! clears, stops while the game is paused, and
 stops for good when the last bug is destroyed. The fastest solo clear of each level at each speed is kept on the
-device as a personal record; beat one and the end-of-round screen says so. `RECORDS` (or `R`) on the settings
-screen shows them all.
+device as a personal record; beat one and the end-of-round screen says so. `Personal records` (or `R`) shows them all.
 
 The only way to remove all the bugs from your code is to delete it: clear a level with no code left in the
 well and the end-of-round screen says "NO CODE; NO BUGS!". If that run is also your record, the records
@@ -32,8 +31,10 @@ On GitHub Pages, serve the repository root. There is no build step and nothing t
 | 3      | J    | K                | L     | I    |
 | 4      | ←    | ↓                | →     | ↑    |
 
-A solo player can also use the arrow keys. `Esc` pauses. On the settings screen each player uses their own
-keys (turn and drop pick a row, left and right change it), `M` changes the music, `R` shows your records and `Enter` starts.
+A solo player can also use the arrow keys. `Esc` pauses. On the title screen, `Enter` starts immediately with your
+saved settings, `S` opens Settings, and `R` shows your records. On the settings screen each player uses their own
+keys (turn and drop pick a row, left and right change it), `M` changes the music, `R` shows your records, `Esc`
+goes back, and `Enter` starts.
 
 On a phone, or any window narrower than 700 px, the game is one player with on-screen buttons in the same
 triangle: turn on top; left, down, right below. Touch screens of any width get the buttons for solo games.
@@ -52,7 +53,7 @@ round, as does the last server left running. `?autostart=2` in the URL jumps str
 | `js/input.js`   | Key layout for the four players.                             |
 | `js/sprites.js` | Pixel art and the pixel font, as text.                       |
 | `js/render.js`  | Canvas drawing and animation.                                |
-| `js/audio.js`   | Chiptune songs and sound effects, synthesised with Web Audio. |
+| `js/audio.js`   | Chiptune songs and sound effects, synthesized with Web Audio. |
 | `js/records.js` | Personal records (best solo time per level and speed).       |
 | `js/main.js`    | Settings and records screens, match flow and the frame loop. |
 | `sw.js`         | Service worker for offline play. Lists every file to save.   |
