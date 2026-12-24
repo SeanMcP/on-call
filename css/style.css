@@ -531,6 +531,82 @@ h1 .call {
   display: none;
 }
 
+/* On-screen button layout picker: only shown when on-screen controls will be used. */
+.pad-layout {
+  display: none;
+}
+
+.touch .pad-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+}
+
+#layouts-label {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* The layouts are one segmented strip. The chosen one is lit: bright icons, a pixel bar under it.
+   Focus is an outline, so the two never look alike. */
+#layouts {
+  display: flex;
+  align-items: center;
+  border: var(--px) solid var(--edge);
+  background: var(--panel);
+  box-shadow: 0 var(--px) 0 #171b33;
+}
+
+#layouts button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 8px;
+  color: var(--dim);
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+#layouts button + button {
+  border-left: var(--px) solid var(--edge);
+}
+
+#layouts button:hover:not([aria-pressed='true']) {
+  background: #1c2244;
+  color: var(--ink);
+}
+
+#layouts button:active {
+  transform: none;
+}
+
+#layouts button[aria-pressed='true'] {
+  background: var(--edge);
+  color: var(--teal);
+  box-shadow: inset 0 calc(-1 * var(--px)) 0 var(--teal);
+  cursor: default;
+}
+
+#layouts svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+
+#layouts svg[viewBox='0 0 9 9'] {
+  width: 13px;
+  height: 13px;
+}
+
 .touch .row button {
   min-width: 44px;
   min-height: 44px;
@@ -595,7 +671,7 @@ h1 .call {
   box-shadow: none;
 }
 
-/* Button layouts, picked with the Control layout buttons in the toolbar. --row is the portrait row; --wide is the
+/* Button layouts, picked with the Control layout buttons on the settings screen. --row is the portrait row; --wide is the
    bottom row of a phone on its side, where the middle column is the gap between thumbs. */
 [data-pad='split'] #pad { --row: 'left down turn right'; --wide: 'left down . turn right'; }
 [data-pad='row'] #pad { --row: 'left right down turn'; --wide: 'left right . down turn'; }
@@ -621,28 +697,13 @@ h1 .call {
   margin: auto 0;
 }
 
-/* The toolbar: the button layouts on the left, sound and pause on the right. */
+/* The toolbar: sound and pause on the right. */
 #toolbar {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 6px;
   margin-bottom: 10px;
-}
-
-.toolbar-layout,
-.toolbar-end,
-#layouts {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-#layouts-label {
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--dim);
 }
 
 #toolbar button {
@@ -652,45 +713,11 @@ h1 .call {
   height: 36px;
   min-width: 44px;
   padding: 0 6px;
-  font-size: 10px;
-  letter-spacing: 0.05em;
   color: var(--dim);
   border: var(--px) solid var(--edge);
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
-}
-
-/* The layouts are one segmented strip. The chosen one is lit: bright number, a pixel bar under it.
-   Focus is an outline, so the two never look alike. Mute shows its state with its icon instead. */
-#layouts {
-  gap: 0;
-  border: var(--px) solid var(--edge);
-  background: var(--panel);
-  box-shadow: 0 var(--px) 0 #171b33;
-}
-
-#toolbar #layouts button {
-  height: 30px;
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-  font-size: 12px;
-}
-
-#toolbar #layouts button + button {
-  border-left: var(--px) solid var(--edge);
-}
-
-#toolbar #layouts button:active {
-  transform: none;
-}
-
-#toolbar #layouts button[aria-pressed='true'] {
-  background: var(--edge);
-  color: var(--teal);
-  box-shadow: inset 0 calc(-1 * var(--px)) 0 var(--teal);
-  cursor: default;
 }
 
 #toolbar svg {
@@ -731,7 +758,7 @@ h1 .call {
     pointer-events: none;
   }
 
-  /* The toolbar splits into the top corners, beside the server. */
+  /* Sound and pause sit in the top-right corner, beside the server. */
   #toolbar {
     position: fixed;
     top: max(16px, env(safe-area-inset-top));
@@ -740,11 +767,6 @@ h1 .call {
     margin: 0;
     align-items: flex-start;
     pointer-events: none;
-  }
-
-  .toolbar-layout {
-    flex-direction: column;
-    align-items: flex-start;
   }
 
   #pad button,

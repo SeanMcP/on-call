@@ -58,6 +58,10 @@
             <kbd>M</kbd> changes the music and <kbd>R</kbd> shows your records. In a solo game the arrow keys work too. <kbd>Esc</kbd> pauses.
           </p>
         </div>
+        <div class="pad-layout">
+          <span id="layouts-label">Control layout</span>
+          <div id="layouts" role="group" aria-labelledby="layouts-label"></div>
+        </div>
         <p class="records-link"><button type="button" id="show-records">Personal records <kbd>R</kbd></button></p>
       </section>
 
@@ -77,16 +81,10 @@
       </section>
 
       <section id="arena" hidden>
-        <!-- Touch controls' settings, shown with the on-screen buttons: their arrangement, sound and pause. -->
+        <!-- Touch controls' top bar, shown with the on-screen buttons: sound and pause. -->
         <div id="toolbar" hidden>
-          <div class="toolbar-layout">
-            <span id="layouts-label">Control layout</span>
-            <div id="layouts" role="group" aria-labelledby="layouts-label"></div>
-          </div>
-          <div class="toolbar-end">
-            <button type="button" id="mute" aria-label="Mute" aria-pressed="false"><svg class="on" viewBox="0 0 9 7" aria-hidden="true" focusable="false"><path d="M0 2h2v3H0zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v3H5zM7 1h1v5H7z"/></svg><svg class="off" viewBox="0 0 9 7" aria-hidden="true" focusable="false"><path d="M0 2h2v3H0zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v1H5zM8 2h1v1H8zM6 3h2v2H6zM5 5h1v1H5zM8 5h1v1H8z"/></svg></button>
-            <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 7 7" aria-hidden="true" focusable="false"><path d="M1 0h2v7H1zM4 0h2v7H4z"/></svg></button>
-          </div>
+          <button type="button" id="mute" aria-label="Mute" aria-pressed="false"><svg class="on" viewBox="0 0 9 7" aria-hidden="true" focusable="false"><path d="M0 2h2v3H0zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v3H5zM7 1h1v5H7z"/></svg><svg class="off" viewBox="0 0 9 7" aria-hidden="true" focusable="false"><path d="M0 2h2v3H0zM2 1h1v5H2zM3 0h1v7H3zM5 2h1v1H5zM8 2h1v1H8zM6 3h2v2H6zM5 5h1v1H5zM8 5h1v1H8z"/></svg></button>
+          <button type="button" id="pause" aria-label="Pause"><svg viewBox="0 0 7 7" aria-hidden="true" focusable="false"><path d="M1 0h2v7H1zM4 0h2v7H4z"/></svg></button>
         </div>
         <div class="stage">
           <div id="panels"></div>

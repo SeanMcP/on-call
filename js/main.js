@@ -31,13 +31,14 @@ $('h1').insertAdjacentHTML('beforeend', pixelText([['ON-', 'on'], ['CALL', 'call
 
 // --- settings ---------------------------------------------------------------
 
-// Arrangements of the on-screen buttons, picked with the Control layout buttons at the top of the screen.
+// Arrangements of the on-screen buttons, picked on the settings screen.
 // The CSS places the buttons for each id.
 const PAD_LAYOUTS = [
-  { id: 'split' }, // 1: ◀ ▼ ↻ ▶
-  { id: 'row' }, // 2: ◀ ▶ ▼ ↻
-  { id: 'lefty' }, // 3: ↻ ▼ ◀ ▶
+  { id: 'split', order: ['left', 'down', 'turn', 'right'] },
+  { id: 'row', order: ['left', 'right', 'down', 'turn'] },
+  { id: 'lefty', order: ['turn', 'down', 'left', 'right'] },
 ];
+const ACTION_NAMES = { left: 'Left', right: 'Right', down: 'Drop', turn: 'Turn' };
 
 function loadSettings() {
   const settings = {
@@ -495,7 +496,10 @@ padEl.addEventListener('contextmenu', (e) => e.preventDefault()); // no long-pre
 
 const layoutsEl = $('#layouts');
 layoutsEl.innerHTML = PAD_LAYOUTS.map(
-  (l, i) => `<button type="button" data-layout="${l.id}" aria-label="Control layout ${i + 1}">${i + 1}</button>`,
+  (l) =>
+    `<button type="button" data-layout="${l.id}" aria-label="${l.order.map((a) => ACTION_NAMES[a]).join(', ')}">${l.order
+      .map((a) => $(`[data-action="${a}"]`, padEl).innerHTML)
+      .join('')}</button>`,
 ).join('');
 function showPadLayout() {
   document.body.dataset.pad = settings.pad;
@@ -504,8 +508,9 @@ function showPadLayout() {
 showPadLayout();
 layoutsEl.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-layout]');
-  if (!btn) return;
+  if (!btn || btn.dataset.layout === settings.pad) return;
   settings.pad = btn.dataset.layout;
+  audio.sfx('move');
   saveSettings();
   showPadLayout();
 });
